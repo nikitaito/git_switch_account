@@ -1,100 +1,124 @@
 # GitSwitch
 
-ابزار خط فرمان برای جابه‌جایی بین چند اکانت گیت‌هاب و کامیت با هرکدام، از طریق یک منوی انتخابی.
+A lightweight C++ CLI to switch between multiple GitHub accounts and commit with any of them from an interactive menu.
 
-## پیش‌نیازها
+## Requirements
 
-- نصب بودن Git و در دسترس بودن آن در `PATH`
-- کامپایلر با پشتیبانی C++17
+- Git, available in your `PATH`
+- A C++17 compiler
 
-## کامپایل
+## Build
 
-با g++:
+Linux / macOS:
 
 ```bash
 g++ -std=c++17 -O2 -o gitswitch gitswitch.cpp
 ```
 
-با Visual Studio (در Developer Command Prompt):
+Windows (MinGW):
+
+```bash
+g++ -std=c++17 -O2 -static -o gitswitch.exe gitswitch.cpp
+```
+
+Windows (Visual Studio Developer Command Prompt):
 
 ```bash
 cl /std:c++17 /EHsc /utf-8 gitswitch.cpp
 ```
 
-برای اجرا از هر پوشه‌ای، فایل اجرایی را در یکی از مسیرهای `PATH` قرار دهید.
+## Install
 
-## اجرا
+Windows (PowerShell):
 
-داخل پوشه پروژه (ریپوی git) این دستور را بزنید:
+```powershell
+mkdir "$HOME\tools" -Force
+copy .\gitswitch.exe "$HOME\tools\"
+$p = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$p;$HOME\tools", "User")
+```
+
+Restart your terminal afterwards.
+
+Linux / macOS:
+
+```bash
+sudo mkdir -p /usr/local/bin
+sudo cp gitswitch /usr/local/bin/
+```
+
+Tip: if you name the binary `git-account`, you can run it as `git account`.
+
+## Usage
+
+Run it inside a Git repository:
 
 ```bash
 gitswitch
 ```
 
-کلیدها:
-
-| کلید | کار |
+| Key | Action |
 |---|---|
-| `↑` / `↓` یا `k` / `j` | حرکت در منو |
-| `Enter` | انتخاب |
-| `q` یا `Esc` | بازگشت یا خروج |
+| `↑` / `↓` or `k` / `j` | Move |
+| `Enter` | Select |
+| `q` or `Esc` | Back / quit |
 
-## گزینه‌های منو
-
-| گزینه | توضیح |
+| Menu option | Description |
 |---|---|
-| `Commit with an account` | انتخاب اکانت، stage، کامیت و در صورت تمایل push |
-| `Switch account` | تغییر اکانت برای همین ریپو یا به‌صورت Global |
-| `Add account` | افزودن اکانت جدید |
-| `Remove account` | حذف اکانت از فهرست |
-| `Show current identity` | نمایش اسم و ایمیل فعال |
-| `Exit` | خروج |
+| `Commit with an account` | Pick an account, stage, commit and optionally push |
+| `Switch account` | Change the account for this repository or globally |
+| `Add account` | Save a new account |
+| `Remove account` | Delete a saved account |
+| `Show current identity` | Show the active name and email |
+| `Exit` | Quit |
 
-## افزودن اکانت
+## Adding an account
 
-| فیلد | توضیح |
+| Field | Description |
 |---|---|
-| `Label` | اسم دلخواه، مثل `personal` یا `uni` (الزامی) |
-| `Commit author name` | اسم نویسنده کامیت (الزامی) |
-| `GitHub email` | ایمیل ثبت‌شده در آن اکانت (الزامی) |
-| `GitHub username` | نام کاربری گیت‌هاب |
-| `SSH private key path` | مسیر کلید خصوصی؛ برای HTTPS خالی بگذارید |
+| `Label` | Any name, e.g. `personal` or `uni` (required) |
+| `Commit author name` | Name shown on commits (required) |
+| `GitHub email` | Email registered on that account (required) |
+| `GitHub username` | Your GitHub username |
+| `SSH private key path` | Path to the private key, or empty for HTTPS |
 
-## اتصال با SSH
+## Authentication
 
-برای هر اکانت یک کلید جدا بسازید:
+### SSH
+
+Create a separate key for each account:
 
 ```bash
 ssh-keygen -t ed25519 -C "you@example.com" -f ~/.ssh/id_uni
 ```
 
-محتوای فایل `id_uni.pub` را در همان اکانت گیت‌هاب، بخش **Settings → SSH and GPG keys** اضافه کنید. آدرس remote باید از نوع SSH باشد:
+Add the contents of `id_uni.pub` to the matching account under **Settings → SSH and GPG keys**, and use an SSH remote:
 
 ```bash
 git remote set-url origin git@github.com:USERNAME/REPO.git
 ```
 
-## اتصال با HTTPS
+### HTTPS
 
-برنامه نام کاربری را برای Git Credential Manager تنظیم می‌کند. این ابزار همراه Git for Windows قابل نصب است. در اولین push ممکن است لازم باشد لاگین کنید.
+GitSwitch sets the username for Git Credential Manager, which can be installed with Git for Windows. You may be asked to sign in on your first push.
 
-## محل ذخیره اطلاعات
+## Where data is stored
 
-| اطلاعات | محل |
+| Data | Location |
 |---|---|
-| فهرست اکانت‌ها | `.gitswitch_accounts` در پوشه home |
-| اکانت فعال یک ریپو | `.git/config` در همان پروژه |
-| اکانت Global | `.gitconfig` در پوشه home |
+| Saved accounts | `.gitswitch_accounts` in your home directory |
+| Repository identity | `.git/config` inside the project |
+| Global identity | `.gitconfig` in your home directory |
 
-برنامه هیچ رمز یا توکنی ذخیره نمی‌کند.
+GitSwitch does not store passwords or tokens.
 
-## رفع مشکل
+## Troubleshooting
 
-- **`git was not found in PATH`:** گیت را نصب کنید و ترمینال را دوباره باز کنید.
-- **خطای `403` یا `Permission denied` موقع push:** روش اتصال و آدرس remote را بررسی کنید. دستور `git remote -v` آدرس فعلی را نشان می‌دهد.
-- **push شاخه جدید انجام نمی‌شود:** از `git push -u origin <branch>` استفاده کنید.
+- **`git was not found in PATH`:** install Git and reopen your terminal.
+- **`403` or `Permission denied` on push:** check your authentication method and the remote URL (`git remote -v`).
+- **Pushing a new branch fails:** run `git push -u origin <branch>`.
 
-## نکات
+## Notes
 
-- حذف اکانت از فهرست، تنظیماتی را که قبلاً در ریپوها نوشته شده پاک نمی‌کند.
-- گزینه stage با پاسخ `y` همه تغییرات را اضافه می‌کند. قبل از تأیید، لیست فایل‌ها را بررسی کنید.
+- Removing an account does not undo settings already written to repositories.
+- Answering `y` to staging adds all changes, so review the file list first.
